@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>غرفة الدردشة</title>
+
+<style>
+body {
+  background:#020617;
+  color:white;
+  font-family: Arial;
+}
+
+#messages {
+  height:70vh;
+  overflow:auto;
+  border:1px solid #334155;
+  padding:10px;
+  margin-bottom:10px;
+}
+
+input {
+  width:75%;
+  padding:10px;
+  border-radius:6px;
+  border:none;
+}
+
+button {
+  padding:10px;
+  border:none;
+  border-radius:6px;
+  background:#38bdf8;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h3>💬 غرفة الفضفضة</h3>
+
+<div id="messages"></div>
+
+<input id="input" placeholder="احكي اللي جواك...">
+<button id="sendBtn">إرسال</button>
+
+<!-- مهم جدًا -->
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+const socket = io();
+
+// الاسم
+const username = localStorage.getItem("chatName") || "Anonymous";
+
+// ابعت الاسم للسيرفر
+socket.emit("set username", username);
+
+// استقبال الرسائل
+socket.on("chat message", (data) => {
+  const div = document.createElement("div");
+  div.textContent = data.user + ": " + data.message;
+  document.getElementById("messages").appendChild(div);
+});
+
+// زر الإرسال
+document.getElementById("sendBtn").onclick = () => {
+  const input = document.getElementById("input");
+  if(input.value.trim() !== ""){
+    socket.emit("chat message", input.value);
+    input.value = "";
+  }
+};
+</script>
+
+</body>
+</html>
